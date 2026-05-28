@@ -729,7 +729,7 @@ async function addTx(){
     updateLabels();
     toast('✅ บันทึกแล้ว!');
     showTab('transactions');
-  }catch(e){toast('❌ บันทึกไม่ได้');}
+  }catch(e){toast('❌ '+( e.message?.slice(0,60)||'บันทึกไม่ได้'));}
   btn.disabled=false; btn.innerHTML='<i class="ti ti-check"></i> บันทึกรายการ';
 }
 
@@ -826,46 +826,33 @@ async function sbSafe(path,opts={}){
 }
 
 // === REALTIME ===
-let realtimeWS=null;
+// === POLLING (แทน WebSocket) ===
+let pollInterval=null;
+let lastTxDate='';
+let pollStarted=false;
 
 function startRealtime(){
-  if(realtimeWS)realtimeWS.close();
-  const wsUrl=SB_URL.replace('https://','wss://')+'/realtime/v1/websocket?apikey='+SB_KEY+'&vsn=1.0.0';
-  try{
-    realtimeWS=new WebSocket(wsUrl);
-    realtimeWS.onopen=()=>{
-      // Join transactions channel
-      realtimeWS.send(JSON.stringify({
-        topic:'realtime:public:transactions',
-        event:'phx_join',
-        payload:{config:{broadcast:{self:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'transactions',filter:'user_id=eq.'+currentUser.id}]}},
-        ref:'1'
-      }));
-      // Heartbeat every 30s
-      setInterval(()=>{
-        if(realtimeWS&&realtimeWS.readyState===1){
-          realtimeWS.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:'hb'}));
-        }
-      },30000);
-    };
-    realtimeWS.onmessage=e=>{
-      try{
-        const msg=JSON.parse(e.data);
-        if(msg.event==='postgres_changes'||msg.event==='INSERT'||msg.event==='UPDATE'||msg.event==='DELETE'){
-          // Invalidate cache and re-render
-          cache={};
-          const activeScreen=document.querySelector('.screen.active')?.id;
-          if(activeScreen==='screen-dashboard')renderDashboard();
-          if(activeScreen==='screen-transactions')renderTxList();
-        }
-      }catch(err){}
-    };
-    realtimeWS.onerror=()=>{};
-    realtimeWS.onclose=()=>{
-      // Reconnect after 5s
-      setTimeout(()=>{ if(currentUser)startRealtime(); },5000);
-    };
-  }catch(err){}
+  if(pollInterval) clearInterval(pollInterval);
+  pollStarted=false;
+  pollInterval=setInterval(async()=>{
+    if(!currentUser)return;
+    try{
+      const from=curY+'-'+String(curM+1).padStart(2,'0')+'-01';
+      const to=curY+'-'+String(curM+1).padStart(2,'0')+'-31';
+      const res=await fetch(SB_URL+'/rest/v1/transactions?date=gte.'+from+'&date=lte.'+to+'&select=id,created_at&order=created_at.desc&limit=1',{headers:authHeaders()});
+      if(!res.ok)return;
+      const data=await res.json();
+      const newDate=data[0]?.created_at||'';
+      if(!pollStarted){pollStarted=true;lastTxDate=newDate;return;}
+      if(newDate!==lastTxDate){
+        lastTxDate=newDate;
+        bust(curY,curM);
+        const active=document.querySelector('.screen.active')?.id;
+        if(active==='screen-dashboard')renderDashboard();
+        if(active==='screen-transactions')renderTxList();
+      }
+    }catch(e){}
+  },3000);
 }
 
 // === INIT ===
