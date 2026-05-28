@@ -869,7 +869,7 @@ function startRealtime(){
 }
 
 // === INIT ===
-function init(){
+async function init(){
   const savedToken=localStorage.getItem('sb_token');
   const savedUser=localStorage.getItem('sb_user');
   const savedRefresh=localStorage.getItem('sb_refresh');
@@ -878,12 +878,15 @@ function init(){
       accessToken=savedToken;
       refreshToken=savedRefresh;
       currentUser=JSON.parse(savedUser);
-      // Try refresh immediately to check if session still valid
-      refreshSession().then(ok=>{
-        if(!ok&&!savedRefresh){
-          // Token might still be valid, try anyway
+      // รอ refresh เสร็จก่อนเสมอ ให้ได้ token ใหม่ก่อน showApp
+      if(savedRefresh){
+        const ok=await refreshSession();
+        if(!ok){
+          // refresh ไม่ได้ ให้ login ใหม่
+          document.getElementById('auth-screen').style.display='flex';
+          return;
         }
-      });
+      }
       showApp();
       return;
     }catch(e){}
