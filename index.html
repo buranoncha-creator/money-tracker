@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FINFLOW">
@@ -25,18 +25,20 @@
   --surface:#f8f7ff; --surface2:#f0eeff;
   --border:rgba(108,99,255,0.1); --border2:rgba(108,99,255,0.2);
   --text:#1a1740; --text2:#6e6b8a; --text3:#b0adca;
-  --safe-top:env(safe-area-inset-top,0px);
-  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-top:env(safe-area-inset-top,44px);
+  --safe-bottom:env(safe-area-inset-bottom,20px);
   --r:20px; --r-sm:14px; --r-xs:10px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+.app,.auth-screen{max-width:430px;width:100%;}
 html,body{height:100%;background:var(--bg);color:var(--text);overflow:hidden;}
 body{font-family:'Nunito',sans-serif;}
 .app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:430px;margin:0 auto;}
 
 /* ===== AUTH SCREEN ===== */
 .auth-screen{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:430px;margin:0 auto;background:var(--bg);}
-.auth-hero{background:linear-gradient(135deg,var(--violet) 0%,#9b59f5 50%,var(--pink) 100%);padding:calc(var(--safe-top) + 52px) 28px 44px;position:relative;overflow:hidden;}
+.auth-hero{background:linear-gradient(135deg,var(--violet) 0%,#9b59f5 50%,var(--pink) 100%);padding:calc(var(--safe-top) + 24px) 28px 40px;position:relative;overflow:hidden;}
 .auth-hero::before{content:'';position:absolute;top:-50px;right:-40px;width:200px;height:200px;background:rgba(255,255,255,0.1);border-radius:50%;}
 .auth-hero::after{content:'';position:absolute;bottom:-60px;left:-30px;width:160px;height:160px;background:rgba(255,255,255,0.07);border-radius:50%;}
 .auth-brand{font-family:'Plus Jakarta Sans',sans-serif;font-size:38px;font-weight:800;color:white;letter-spacing:0.04em;position:relative;z-index:1;margin-bottom:6px;}
@@ -63,7 +65,7 @@ select option{background:#fff;}
 .auth-err.show{display:block;}
 
 /* ===== MAIN APP ===== */
-.header{background:linear-gradient(135deg,var(--violet) 0%,#9b59f5 50%,var(--pink) 100%);padding:calc(var(--safe-top)+16px) 20px 20px;flex-shrink:0;z-index:20;position:relative;overflow:hidden;}
+.header{background:linear-gradient(135deg,var(--violet) 0%,#9b59f5 50%,var(--pink) 100%);padding:calc(var(--safe-top)+12px) 20px 18px;flex-shrink:0;z-index:20;position:relative;overflow:hidden;}
 .header::before{content:'';position:absolute;top:-40px;right:-30px;width:160px;height:160px;background:rgba(255,255,255,0.1);border-radius:50%;}
 .header::after{content:'';position:absolute;bottom:-50px;left:-20px;width:120px;height:120px;background:rgba(255,255,255,0.07);border-radius:50%;}
 .header-row{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1;}
@@ -80,16 +82,16 @@ select option{background:#fff;}
 .logout-btn{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;color:white;font-size:16px;cursor:pointer;}
 .user-chip{background:rgba(255,255,255,0.15);border-radius:50px;padding:4px 10px;font-size:11px;color:rgba(255,255,255,0.85);font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
-.tab-bar{display:flex;background:var(--white);border-top:1px solid var(--border);padding-bottom:var(--safe-bottom);flex-shrink:0;z-index:20;order:2;box-shadow:0 -4px 20px rgba(108,99,255,0.08);}
-.tab{flex:1;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-size:10px;font-weight:700;color:var(--text3);transition:all 0.2s;text-transform:uppercase;letter-spacing:0.04em;}
+.tab-bar{display:flex;background:var(--white);border-top:1px solid var(--border);padding:0 0 var(--safe-bottom);flex-shrink:0;z-index:20;order:2;box-shadow:0 -4px 20px rgba(108,99,255,0.08);}
+.tab{flex:1;padding:10px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-size:10px;font-weight:700;color:var(--text3);transition:all 0.2s;text-transform:uppercase;letter-spacing:0.04em;min-height:54px;justify-content:center;}
 .tab i{font-size:22px;transition:all 0.2s;}
 .tab.active{color:var(--violet);}
 .tab.active i{transform:translateY(-1px);}
-.tab-add{background:linear-gradient(135deg,var(--violet),var(--pink));border-radius:16px;padding:8px 18px !important;margin:6px 8px;color:white !important;box-shadow:0 4px 14px rgba(108,99,255,0.4);}
+.tab-add{background:linear-gradient(135deg,var(--violet),var(--pink));border-radius:16px;padding:6px 16px !important;margin:4px 6px;color:white !important;box-shadow:0 4px 14px rgba(108,99,255,0.4);align-self:center;}
 .tab-add i{color:white !important;}
 
 .scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;order:1;}
-.screen{display:none;padding:16px 16px 28px;animation:slideUp 0.25s ease;}
+.screen{display:none;padding:16px 16px calc(var(--safe-bottom) + 100px);animation:slideUp 0.25s ease;}
 .screen.active{display:block;}
 @keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 
@@ -287,7 +289,7 @@ select option{background:#fff;}
       </div>
       <div class="chart-card">
         <div class="chart-title">6 เดือนล่าสุด <span class="chart-badge" style="background:var(--violet3);color:var(--violet)">รายเดือน</span></div>
-        <div class="chart-wrap" style="height:165px"><canvas id="bar-chart" role="img" aria-label="Monthly income vs expense"></canvas></div>
+        <div class="chart-wrap" style="height:150px"><canvas id="bar-chart" role="img" aria-label="Monthly income vs expense"></canvas></div>
         <div class="legend-row">
           <span class="legend-item"><span class="legend-dot" style="background:var(--teal)"></span>รายรับ</span>
           <span class="legend-item"><span class="legend-dot" style="background:var(--coral)"></span>รายจ่าย</span>
@@ -296,7 +298,7 @@ select option{background:#fff;}
       <div class="chart-card">
         <div class="chart-title">รายจ่ายตามหมวด <span class="chart-badge" style="background:var(--pink3);color:var(--pink)">เดือนนี้</span></div>
         <div id="donut-empty" style="display:none" class="empty"><span class="empty-emoji">🪣</span><div class="empty-title">ไม่มีรายจ่ายเดือนนี้</div></div>
-        <div id="donut-wrap" class="chart-wrap" style="height:175px"><canvas id="donut-chart" role="img" aria-label="Expense by category"></canvas></div>
+        <div id="donut-wrap" class="chart-wrap" style="height:155px"><canvas id="donut-chart" role="img" aria-label="Expense by category"></canvas></div>
         <div class="legend-row" id="donut-legend"></div>
       </div>
       <div class="sec-label" style="margin-top:4px">สัดส่วนค่าใช้จ่าย</div>
@@ -437,8 +439,10 @@ async function sbAuth(path,body){
 async function sb(path,opts={}){
   const res=await fetch(SB_URL+'/rest/v1/'+path,{headers:authHeaders(),...opts});
   if(!res.ok){const e=await res.text();throw new Error(e);}
-  if(res.status===204)return null;
-  return res.json();
+  if(res.status===204||res.status===201)return null;
+  const text=await res.text();
+  if(!text)return null;
+  try{return JSON.parse(text);}catch(e){return null;}
 }
 
 // === AUTH UI ===
@@ -826,33 +830,35 @@ async function sbSafe(path,opts={}){
 }
 
 // === REALTIME ===
-// === POLLING (แทน WebSocket) ===
+// === POLLING ===
 let pollInterval=null;
-let lastTxDate='';
-let pollStarted=false;
+let lastSnapshot='';
 
 function startRealtime(){
-  if(pollInterval) clearInterval(pollInterval);
-  pollStarted=false;
-  pollInterval=setInterval(async()=>{
-    if(!currentUser)return;
-    try{
-      const from=curY+'-'+String(curM+1).padStart(2,'0')+'-01';
-      const to=curY+'-'+String(curM+1).padStart(2,'0')+'-31';
-      const res=await fetch(SB_URL+'/rest/v1/transactions?date=gte.'+from+'&date=lte.'+to+'&select=id,created_at&order=created_at.desc&limit=1',{headers:authHeaders()});
-      if(!res.ok)return;
-      const data=await res.json();
-      const newDate=data[0]?.created_at||'';
-      if(!pollStarted){pollStarted=true;lastTxDate=newDate;return;}
-      if(newDate!==lastTxDate){
-        lastTxDate=newDate;
-        bust(curY,curM);
-        const active=document.querySelector('.screen.active')?.id;
-        if(active==='screen-dashboard')renderDashboard();
-        if(active==='screen-transactions')renderTxList();
-      }
-    }catch(e){}
-  },3000);
+  if(pollInterval)clearInterval(pollInterval);
+  lastSnapshot='';
+  // รอ 1 วินาทีหลัง login ก่อนเริ่ม poll
+  setTimeout(()=>{
+    pollInterval=setInterval(async()=>{
+      if(!currentUser)return;
+      try{
+        // ดึง 5 รายการล่าสุดทั้งหมด ไม่จำกัดเดือน เพื่อจับทุก event
+        const res=await fetch(SB_URL+'/rest/v1/transactions?select=id,created_at&order=created_at.desc&limit=5',{headers:authHeaders()});
+        if(!res.ok)return;
+        const data=await res.json();
+        const snapshot=JSON.stringify(data.map(d=>d.id+d.created_at));
+        if(lastSnapshot===''){ lastSnapshot=snapshot; return; }
+        if(snapshot!==lastSnapshot){
+          lastSnapshot=snapshot;
+          // bust cache เดือนปัจจุบันและ re-render
+          bust(curY,curM);
+          const active=document.querySelector('.screen.active')?.id;
+          if(active==='screen-dashboard')renderDashboard();
+          if(active==='screen-transactions')renderTxList();
+        }
+      }catch(e){}
+    },2000);
+  },1000);
 }
 
 // === INIT ===
