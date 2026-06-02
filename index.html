@@ -538,7 +538,7 @@ async function fetchMonth(y,m){
   if(cache[key])return cache[key];
   const from=`${y}-${String(m+1).padStart(2,'0')}-01`;
   const to=`${y}-${String(m+1).padStart(2,'0')}-31`;
-  const data=await sbSafe(`transactions?date=gte.${from}&date=lte.${to}&order=date.desc,created_at.desc`);
+  const data=await sbSafe(`transactions?date=gte.${from}&date=lte.${to}&order=date.desc,created_at.desc&limit=500`);
   cache[key]=data||[];
   return cache[key];
 }
@@ -565,6 +565,7 @@ function changeMonth(d){
   curM+=d;
   if(curM>11){curM=0;curY++;}
   if(curM<0){curM=11;curY--;}
+  bust(curY,curM); // bust cache เดือนใหม่เสมอ
   updateLabels(); renderDashboard(); renderTxList();
 }
 
@@ -583,6 +584,10 @@ function showTab(t){
 async function renderDashboard(){
   setSync('loading','syncing...');
   try{
+    // refresh token ถ้าจำเป็นก่อน fetch
+    if(refreshToken && !accessToken){
+      await refreshSession();
+    }
     const mt=await fetchMonth(curY,curM);
     setSync('ok','synced ☁');
     const inc=mt.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0);
