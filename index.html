@@ -443,6 +443,9 @@ async function sbAuth(path,body){
 
 async function sb(path,opts={}){
   const res=await fetch(SB_URL+'/rest/v1/'+path,{headers:authHeaders(),...opts});
+  if(res.status===401||res.status===403){
+    const e=await res.text(); throw new Error('AUTH:'+res.status+':'+e);
+  }
   if(!res.ok){const e=await res.text();throw new Error(e);}
   if(res.status===204||res.status===201)return null;
   const text=await res.text();
@@ -598,7 +601,16 @@ async function renderDashboard(){
     document.getElementById('d-bal').textContent=fmt(Math.abs(bal));
     document.getElementById('d-bal-sub').textContent=bal>=0?'✨ คงเหลือเดือนนี้':'⚠️ ติดลบเดือนนี้';
     await renderBar(); renderDonut(mt); renderCats(mt);
-  }catch(e){setSync('err','offline');toast('❌ โหลดไม่ได้');}
+  }catch(e){
+    setSync('err','offline');
+    const msg=e.message||'';
+    if(msg.includes('login')){
+      toast('⚠️ '+msg);
+    } else {
+      // retry once after 2s
+      setTimeout(()=>renderDashboard(),2000);
+    }
+  }
 }
 
 async function renderBar(){
@@ -706,7 +718,10 @@ async function renderTxList(){
       });
     });
     el.innerHTML=html;
-  }catch(e){el.innerHTML='<div class="empty"><span class="empty-emoji">📡</span><div class="empty-title">โหลดไม่ได้</div></div>';}
+  }catch(e){
+    el.innerHTML='<div class="empty"><span class="empty-emoji">📡</span><div class="empty-title">โหลดไม่ได้</div><div class="empty-sub">กำลังลองใหม่...</div></div>';
+    setTimeout(()=>renderTxList(),2000);
+  }
 }
 
 // === FORM ===
@@ -822,18 +837,21 @@ async function refreshSession(){
 function startTokenRefresh(){
   setInterval(async()=>{
     await refreshSession();
-  }, 50*60*1000);
+  }, 10*60*1000);
 }
 
-// Wrap sb() to auto-retry with token refresh on 401
+// Wrap sb() to auto-retry with token refresh on auth error
 async function sbSafe(path,opts={}){
   try{
     return await sb(path,opts);
   }catch(e){
-    if(e.message.includes('401')||e.message.includes('JWT')||e.message.includes('token')){
+    const msg=e.message||'';
+    const isAuthErr=msg.startsWith('AUTH:')||msg.includes('JWT')||msg.includes('expired')||msg.includes('invalid token');
+    if(isAuthErr){
       const ok=await refreshSession();
-      if(ok)return await sb(path,opts);
-      doLogout(); throw new Error('session หมดอายุ กรุณา login ใหม่');
+      if(ok) return await sb(path,opts);
+      // ถ้า refresh ไม่ได้ อย่า logout ทันที — แค่ throw error ให้ user เห็น
+      throw new Error('กรุณา logout แล้ว login ใหม่');
     }
     throw e;
   }
@@ -885,9 +903,8 @@ async function init(){
       if(savedRefresh){
         const ok=await refreshSession();
         if(!ok){
-          // refresh ไม่ได้ ให้ login ใหม่
-          document.getElementById('auth-screen').style.display='flex';
-          return;
+          // refresh ไม่ได้ ลองใช้ token เดิมก่อน ถ้า token ยังไม่หมด
+          console.log('refresh failed, trying with existing token');
         }
       }
       showApp();
